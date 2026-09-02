@@ -6,8 +6,8 @@ from pydantic import BaseModel, EmailStr
 
 from app.database import get_db
 from app import models
-from app.auth import hash_password, check_password, create_token, get_current_user
-from app.schemas import UserProfileResponse , UserCreate
+from app.auth import hash_password, check_password, create_token, get_current_user 
+from app.schemas import UserProfileResponse , UserCreate , ForgotPasswordRequest
 from app.models import User
 
 router = APIRouter(
@@ -85,3 +85,37 @@ def get_me(current_user: models.User = Depends(get_current_user)):
         "username": current_user.username,
         "email": current_user.email
     }
+
+@router.post("/forgot-password")
+def reset_password_direct(
+    payload: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    clean_email = payload.email.strip().lower()
+    
+    # --- DEBUG PRINTS ---
+    print(f"[DEBUG] Searching for email: '{clean_email}'")
+    existing_users = db.query(User.id, User.email, User.username).all()
+    print(f"[DEBUG] Existing users in DB: {existing_users}")
+    # --------------------
+
+    user = db.query(User).filter(User.email == clean_email).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found with this email"
+        )
+    
+    print(f"[DEBUG] Found user: ID={user.id}, Email='{user.email}', Username='{user.username}'")
+
+    if len(payload.new_password.strip()) < 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password must be at least 6 characters long"
+        )
+
+    user.hashed_password = hash_password(payload.new_password)
+    db.commit()
+
+    return {"message": "Password updated successfully"}

@@ -59,3 +59,12 @@ class NotTodo(Base):
     updated_at = Column(DateTime(timezone = True), server_default=func.now(), onupdate=func.now(), nullable = True)
 
     owner = relationship("User", back_populates="not_todos")
+
+class Feedback(Base):
+    __tablename__ = "feedbacks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    feedback_type = Column(String(20), nullable=False)  # 'report' or 'suggest'
+    message = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

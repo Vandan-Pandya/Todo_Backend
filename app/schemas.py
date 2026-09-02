@@ -1,5 +1,5 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
-from typing import Optional , List
+from pydantic import BaseModel, EmailStr, ConfigDict , field_validator
+from typing import Optional , List , Literal
 from datetime import datetime , date 
 
 class TaskCreate(BaseModel):
@@ -97,6 +97,33 @@ class NotToDoTaskResponse(BaseModel):
     priority: Optional[str] = None
     is_completed: bool
     due_time: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+    new_password: str
+
+
+
+class FeedbackCreate(BaseModel):
+    feedback_type: Literal["report", "suggest"]
+    message: str
+
+    @field_validator("message")
+    def message_not_empty(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Message cannot be empty")
+        return cleaned
+
+class FeedbackResponse(BaseModel):
+    id: int
+    user_id: int
+    feedback_type: str
+    message: str
+    created_at: datetime
 
     class Config:
         from_attributes = True

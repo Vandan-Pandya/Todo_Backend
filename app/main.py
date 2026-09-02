@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine
 from app import models
-from app.routers import auth_routes, task_routes, analytics ,not_todo
+from app.routers import auth_routes, task_routes, analytics , not_todo , feedback
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -22,6 +22,7 @@ app.include_router(auth_routes.router)
 app.include_router(task_routes.router)
 app.include_router(analytics.router)
 app.include_router(not_todo.router)
+app.include_router(feedback.router)
 
 @app.get("/")
 def home():
