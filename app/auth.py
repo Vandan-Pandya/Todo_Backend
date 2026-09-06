@@ -35,7 +35,7 @@ def check_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_token(user_id: int) -> str:
-    end_time = datetime.now(timezone.utc) + timedelta(minutes=60)
+    end_time = datetime.now(timezone.utc) + timedelta(days=150)
     token_data = {
         "sub": str(user_id),
         "exp": end_time

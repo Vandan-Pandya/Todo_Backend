@@ -108,7 +108,7 @@ class ForgotPasswordRequest(BaseModel):
 
 
 class FeedbackCreate(BaseModel):
-    feedback_type: Literal["report", "suggest"]
+    feedback_type: Literal["problem", "suggestion"]
     message: str
 
     @field_validator("message")
